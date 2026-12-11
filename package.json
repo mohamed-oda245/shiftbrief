@@ -1,0 +1,20 @@
+{
+  "name": "shiftbrief",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shift handover for Jira, as MCP tools any agent can call.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/dev.js",
+    "mcp": "node src/stdio.js",
+    "test": "node --test test/",
+    "record": "node tools/record.mjs",
+    "video": "node tools/narration.mjs && node tools/build-video.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.23.8"
+  }
+}

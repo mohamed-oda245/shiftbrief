@@ -1,0 +1,94 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Shiftbrief, Agent Stack 48</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'DejaVu Sans', system-ui, sans-serif; color: #14181f; background: #fff; }
+  .slide { width: 1280px; height: 720px; padding: 64px 72px; page-break-after: always; position: relative; overflow: hidden; }
+  .slide:last-child { page-break-after: auto; }
+  h1 { font-size: 64px; line-height: 1.05; margin: 0 0 18px; letter-spacing: -1.5px; }
+  h2 { font-size: 40px; line-height: 1.1; margin: 0 0 26px; letter-spacing: -0.8px; }
+  p, li, td, th { font-size: 21px; line-height: 1.45; }
+  .lead { font-size: 27px; line-height: 1.35; color: #2b3340; max-width: 940px; }
+  .kicker { font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: #0a7d63; font-weight: 700; margin-bottom: 22px; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 40px; font-size: 15px; color: #6b7684; display: flex; justify-content: space-between; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid #e3e7ec; font-size: 19px; }
+  th { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: #6b7684; }
+  code { font-family: 'DejaVu Sans Mono', monospace; font-size: 17px; background: #f2f5f7; padding: 2px 7px; border-radius: 5px; }
+  .cols { display: flex; gap: 26px; }
+  .col { flex: 1; }
+  .card { border: 1px solid #e3e7ec; border-radius: 14px; padding: 20px 22px; margin-bottom: 14px; }
+  .card b { font-size: 20px; }
+  .why { font-size: 15px; color: #0a7d63; margin-top: 6px; font-family: 'DejaVu Sans Mono', monospace; }
+  .shot { border: 1px solid #e3e7ec; border-radius: 12px; background: #f7f9fa; display: flex; align-items: center; justify-content: center; color: #98a2b0; font-size: 16px; }
+  .note { font-size: 17px; color: #4a5462; }
+</style></head>
+<body>
+<section class="slide">
+  <div class="kicker">Agent Stack 48 &middot; Tools &amp; Toolkits for AI Agents &middot; Human+Tech Week</div>
+  <h1>Shiftbrief</h1>
+  <p class="lead">Shift handover for Jira, as MCP tools any agent can call.</p>
+  <div class="foot"><span>Mohamed Ouda</span><span>11 to 13 December 2026</span></div>
+</section>
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>The outgoing shift knows. The incoming shift re-reads the board.</h2>
+  <div class="cols">
+    <div class="col" style="flex:1.15"><div class="shot" style="height:360px">board screenshot</div></div>
+    <div class="col">
+      <div class="card"><b>Blocked since Tuesday</b><div class="why">nobody knows who it is waiting on</div></div>
+      <div class="card"><b>Due tomorrow, no assignee</b><div class="why">surfaces at the worst moment</div></div>
+      <div class="card"><b>Moved twice overnight</b><div class="why">the delta lives in someone's head</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Shiftbrief</span><span>2</span></div>
+</section>
+<section class="slide">
+  <div class="kicker">What it is</div>
+  <h2>An MCP server, so any agent can ask. Not another dashboard.</h2>
+  <table>
+    <tr><th>tool</th><th>input</th><th>what it returns</th></tr>
+    <tr><td><code>list_boards</code></td><td>none</td><td>boards available, and when the last handover was</td></tr>
+    <tr><td><code>get_shift_brief</code></td><td>board</td><td>four buckets, every item with the rule that put it there</td></tr>
+    <tr><td><code>get_delta_since_last_handover</code></td><td>board</td><td>new, moved, closed, reassigned, commented</td></tr>
+    <tr><td><code>add_handover_note</code></td><td>board, issue, note</td><td>records why a ticket is where it is</td></tr>
+    <tr><td><code>search_issues</code></td><td>board, text</td><td>matching issues</td></tr>
+  </table>
+  <div class="foot"><span>Shiftbrief</span><span>3</span></div>
+</section>
+<section class="slide">
+  <div class="kicker">How the brief is decided</div>
+  <h2>Deterministic rules. One reason per line. No API keys.</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card"><b>Needs action</b><div class="why">stale_in_progress &middot; high_priority_idle</div></div>
+      <div class="card"><b>Waiting on someone else</b><div class="why">waiting_label &middot; blocked_status</div></div>
+    </div>
+    <div class="col">
+      <div class="card"><b>At risk</b><div class="why">due_soon &middot; unassigned_critical</div></div>
+      <div class="card"><b>Changed this shift</b><div class="why">updated_inside_window</div></div>
+    </div>
+  </div>
+  <p class="note">Same board, same brief, every time. A person can check the brief instead of trusting it, which is the only way a handover tool can be safe.</p>
+  <div class="foot"><span>Shiftbrief</span><span>4</span></div>
+</section>
+<section class="slide">
+  <div class="kicker">Proof</div>
+  <h2>The page shows the protocol, not just the output.</h2>
+  <div class="cols">
+    <div class="col"><div class="shot" style="height:330px">brief screenshot</div></div>
+    <div class="col"><div class="shot" style="height:330px">MCP console screenshot</div></div>
+  </div>
+  <p class="note" style="margin-top:22px">Live endpoint: <code>DEMO_URL/api/mcp</code> &middot; tools/list and tools/call answered as JSON-RPC &middot; same server over stdio with <code>npm run mcp</code></p>
+  <div class="foot"><span>Shiftbrief</span><span>5</span></div>
+</section>
+<section class="slide">
+  <div class="kicker">Why it matters</div>
+  <h2>The agent carries the context. The human keeps the judgement.</h2>
+  <p class="lead">Handover notes are the part of a shift that never gets written down. Shiftbrief makes the agent do the reading and the remembering, and leaves the decision with the person taking over.</p>
+  <p class="note" style="margin-top:26px">Next: live Jira write-back &middot; multi-shift history &middot; per-team rule sets</p>
+  <div class="foot"><span>REPO_URL</span><span>DEMO_URL</span></div>
+</section>
+</body></html>

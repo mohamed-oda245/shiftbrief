@@ -1,0 +1,9 @@
+node_modules/
+.vercel/
+*.log
+.env
+.env.*
+!/.env.example
+recordings/
+*.mp4
+!docs/*.mp4
