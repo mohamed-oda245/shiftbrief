@@ -9,17 +9,14 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node src/dev.js",
-    "mcp": "node src/stdio.js",
-    "test": "node --test",
-    "record": "node tools/record.mjs",
-    "video": "node tools/narration.mjs && node tools/build-video.mjs",
-    "dev": "node src/dev.js",
-    "build:demo": "esbuild src/browser.js --bundle --format=esm --platform=browser --outfile=public/mcp.bundle.js"
+    "start": "node serve.js",
+    "dev": "node serve.js",
+    "mcp": "node serve.js --stdio",
+    "test": "node --test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "esbuild": "^0.28.2",
-    "zod": "^3.25.76"
-  }
+    "esbuild": "^0.28.2"
+  },
+  "main": "shiftbrief.js"
 }

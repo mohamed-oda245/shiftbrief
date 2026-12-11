@@ -5,8 +5,9 @@ Everything in this repository was written inside the Agent Stack 48 build window
 | time (Cairo) | what |
 |---|---|
 | 11 Dec 18:06 | kickoff: repo created, scaffold committed, infra gate in progress |
-| 11 Dec 18:07 | core: model, rules engine with named rules and thresholds, delta engine, store |
-| 11 Dec 18:07 | sources: two seeded boards (clinic operations, release 4.2), Jira Cloud REST v3 adapter |
-| 11 Dec 18:07 | mcp: five tools registered once, stdio and stateless HTTP transports, serverless entry |
+| 11 Dec 18:07 | shiftbrief.js: board shape, rules engine with named rules and thresholds, delta engine, store |
+| 11 Dec 18:07 | boards: two seeded boards (clinic operations, release 4.2) and the Jira Cloud REST v3 adapter |
+| 11 Dec 18:07 | serve.js: five tools registered once, stdio and stateless HTTP transports, serverless entry |
 | 11 Dec 18:08 | page: four buckets, reason on every line, delta panel, note composer, live MCP traffic panel |
-| 11 Dec 18:08 | tests: 18 tests, all passing (rules, thresholds, precedence, delta windows, MCP round trip, write path) |
+| 11 Dec 18:37 | removed the bundler and the in-browser SDK: one tool table with JSON Schemas, a small JSON-RPC dispatcher for the page, SDK binding moved into serve.js. 17 tests and all 15 signed-out checks still pass |
+| 11 Dec 18:08 | shiftbrief.test.js: 17 tests, all passing (rules, thresholds, precedence, delta windows, MCP round trip, write path) |

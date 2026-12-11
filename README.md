@@ -32,7 +32,7 @@ Claude Desktop or any MCP client, over stdio, from a clone:
 }
 ```
 
-Over HTTP instead: `npm start`, then point the client at `http://localhost:3000/mcp`. The endpoint is stateless Streamable HTTP and answers with plain JSON, so it runs unchanged on a serverless function (`api/mcp.js`).
+Over HTTP instead: `npm start`, then point the client at `http://localhost:3000/mcp`. The endpoint is stateless Streamable HTTP and answers with plain JSON, so the same handler runs unchanged inside a serverless function: `import { handleMcp } from './serve.js'` and call it from your function.
 
 ## The five tools
 
@@ -59,13 +59,13 @@ An issue lands in the first bucket whose rule matches, so nothing is double coun
 | at risk | `stalled_five_days` | in progress and untouched for 5 days |
 | changed this shift | `updated_inside_window` | updated inside the current shift |
 
-Why rules and not a language model: a handover brief that invents a fact is worse than no brief. Deterministic rules give the same answer to two people looking at the same board, cost nothing per query, need no API key, and can be checked by a person reading the reason line. The thresholds are in `src/core/rules.js` and covered by tests.
+Why rules and not a language model: a handover brief that invents a fact is worse than no brief. Deterministic rules give the same answer to two people looking at the same board, cost nothing per query, need no API key, and can be checked by a person reading the reason line. The thresholds are at the top of the rules section in `shiftbrief.js` and covered by tests.
 
 ## Demo data versus a real Jira
 
 The demo page runs on two seeded boards, a clinic operations board and a release board, and says so on the screen. Nothing on the page is fetched from a live Jira.
 
-`src/sources/jira.js` is the live adapter, written against Jira Cloud REST v3: it reads a project with `/rest/api/3/search` and writes a handover note as a real issue comment. **It has not been run against a live Jira.** No Jira credentials were used during the build window, so that adapter is the one piece of this project that is written but unexercised. Set `JIRA_BASE_URL`, `JIRA_EMAIL` and `JIRA_API_TOKEN` and the server uses it instead of the seeded boards; treat the first run as a test, not as production.
+The Jira adapter in `shiftbrief.js` (section 3) is the live source, written against Jira Cloud REST v3: it reads a project with `/rest/api/3/search` and writes a handover note as a real issue comment. **It has not been run against a live Jira.** No Jira credentials were used during the build window, so that adapter is the one piece of this project that is written but unexercised. Set `JIRA_BASE_URL`, `JIRA_EMAIL` and `JIRA_API_TOKEN` and the server uses it instead of the seeded boards; treat the first run as a test, not as production.
 
 Handover notes written on the seeded boards live in memory for the browser session, which the page says when you add one. Against a real Jira the note is a comment on the issue and persists.
 
@@ -73,21 +73,25 @@ Handover notes written on the seeded boards live in memory for the browser sessi
 
 ```
 board source            rules engine            MCP tools               clients
-demo.js (seeded)  ->  buildBrief()      ->  list_boards           ->  Claude Desktop (stdio)
-jira.js (REST v3)     buildDelta()          get_shift_brief          any MCP client (HTTP)
+seeded boards     ->  buildBrief()      ->  list_boards           ->  Claude Desktop (stdio)
+Jira REST v3          buildDelta()          get_shift_brief          any MCP client (HTTP)
                       store.addNote()       get_delta_...            the demo page (in-page)
                                             add_handover_note
                                             search_issues
 ```
 
-- `src/core/rules.js` decides the brief, `src/core/delta.js` decides what changed, `src/core/store.js` hides where the board came from.
-- `src/mcp.js` registers the five tools once. `src/stdio.js`, `src/http.js` and `api/mcp.js` are just transports around it.
-- `src/browser.js` wires the same server to the same client over an in-memory transport, which is what the demo page runs.
-- No database, no queue, no framework, no build step for the server.
+Four files, each with one job:
+
+- `shiftbrief.js` the board shape, the rules engine, the delta engine, the two board sources, the five tools as one table with plain JSON Schemas, and a small JSON-RPC dispatcher. No SDK, no framework, no build step.
+- `serve.js` binds that tool table to the official MCP SDK for the two transports: stdio (`node serve.js --stdio`) and stateless HTTP (`node serve.js`), plus `handleMcp(req, res)` for a serverless function.
+- `app.js` the demo page: a minimal MCP client speaking JSON-RPC to the same dispatcher in the browser, plus the page logic. Plain ES modules, loaded straight from `index.html`. Nothing is compiled.
+- `shiftbrief.test.js` the tests.
+
+No database, no queue, no framework, no bundler, and no build step at all. The page you open is the source you read.
 
 ## Tests
 
-`npm test` runs the Node test runner. 18 tests, all passing on 12 December 2026, covering every rule and its threshold, the precedence that keeps an issue in one bucket, the delta windows, the five tools over a real MCP client, the write path showing up in the next delta, and the error a bad board id returns. The run is recorded in `BUILD_LOG.md`.
+`npm test` runs the Node test runner. 17 tests, all passing on 12 December 2026, covering every rule and its threshold, the precedence that keeps an issue in one bucket, the delta windows, the five tools over a real MCP client, the write path showing up in the next delta, and the error a bad board id returns. The run is recorded in `BUILD_LOG.md`.
 
 ## Limits, and what is deliberately not here
 
@@ -95,7 +99,7 @@ jira.js (REST v3)     buildDelta()          get_shift_brief          any MCP cli
 - No language model summaries. That is a design choice, not an omission.
 - No history: the delta compares against a fixed handover window, not a stored chain of handovers.
 - No Arabic interface yet, though the board that motivated this is bilingual.
-- The demo page is static and runs the server in your browser; it is not a hosted MCP endpoint. Use `npm start` or deploy `api/mcp.js` for a real one.
+- The demo page is static and runs the server in your browser; it is not a hosted MCP endpoint. Use `npm start`, or put `handleMcp` behind a serverless function, for a real one.
 
 ## Built during the Agent Stack 48 window
 
