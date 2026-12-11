@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a7d63'/%3E%3Ctext x='16' y='23' font-size='19' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<title>Shiftbrief: shift handover for Jira, as MCP tools</title>
+<style>
+  :root {
+    --ink: #0f1720; --muted: #5b6875; --line: #e3e8ee; --bg: #f6f8fa; --card: #fff;
+    --accent: #0a7d63; --needs: #b42318; --waiting: #a15c07; --risk: #8a3d0c; --changed: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  header { background: #fff; border-bottom: 1px solid var(--line); padding: 18px 26px 14px; }
+  .head-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.3px; }
+  .one-liner { color: var(--muted); font-size: 14px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .pill { font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #fff; }
+  .pill.sample { border-color: #f0c2a0; background: #fff7ed; color: #9a3412; text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+  .pill.mcp { border-color: #b7e3d5; background: #ecfdf5; color: #06604c; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; padding: 18px 26px 26px; align-items: start; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  select, textarea, input[type=text] { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  select { min-width: 200px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 8px 13px; cursor: pointer; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+  button:disabled { opacity: .55; cursor: default; }
+  .board-desc { color: var(--muted); font-size: 13px; margin: -4px 0 12px; }
+  .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .col { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-height: 220px; }
+  .col h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .09em; margin: 0 0 10px; color: var(--muted); display: flex; justify-content: space-between; }
+  .col h2 .n { color: var(--ink); font-size: 12.5px; }
+  .col[data-kind=needs_action] { border-top: 3px solid var(--needs); }
+  .col[data-kind=waiting_on] { border-top: 3px solid var(--waiting); }
+  .col[data-kind=at_risk] { border-top: 3px solid var(--risk); }
+  .col[data-kind=changed] { border-top: 3px solid var(--changed); }
+  .card { border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; margin-bottom: 8px; background: #fff; }
+  .card .key { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+  .card .summary { font-size: 13.5px; margin: 2px 0 5px; }
+  .card .meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+  .card .why { font-size: 11.5px; color: var(--accent); margin-top: 6px; }
+  .card .why code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; background: #ecfdf5; padding: 1px 4px; border-radius: 4px; margin-right: 4px; }
+  .empty { color: #97a1ad; font-size: 12.5px; }
+  aside { display: flex; flex-direction: column; gap: 14px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .panel h3 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .panel .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .delta-row { display: flex; gap: 8px; font-size: 12.5px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .delta-row:last-child { border-bottom: 0; }
+  .delta-row b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; font-size: 11.5px; }
+  .delta-kind { color: var(--muted); min-width: 74px; }
+  form.note { display: flex; flex-direction: column; gap: 8px; }
+  form.note textarea { min-height: 62px; resize: vertical; }
+  .note-msg { font-size: 12.5px; color: var(--accent); min-height: 18px; }
+  pre { margin: 0; font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: #0f1720; color: #e6edf3; padding: 10px 12px; border-radius: 9px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  .console { margin: 0 26px 26px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .console-head { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; cursor: pointer; }
+  .console-head h3 { margin: 0; font-size: 12.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .console-body { border-top: 1px solid var(--line); max-height: 320px; overflow: auto; padding: 8px 14px 14px; }
+  .rpc { border-bottom: 1px dashed var(--line); padding: 6px 0; font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .rpc .dir { color: var(--muted); }
+  .rpc .m { color: var(--ink); }
+  .rpc details summary { cursor: pointer; color: var(--muted); }
+  footer { padding: 0 26px 30px; color: var(--muted); font-size: 12px; }
+  @media (max-width: 1100px) { .wrap { grid-template-columns: minmax(0,1fr); } .cols { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 620px) {
+    header { padding: 14px 16px; } .wrap { padding: 14px 16px; gap: 12px; } .console { margin: 0 16px 20px; } footer { padding: 0 16px 24px; }
+    .cols { grid-template-columns: minmax(0,1fr); } h1 { font-size: 19px; } select { min-width: 0; width: 100%; } .toolbar { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <h1>Shiftbrief</h1>
+    <span class="one-liner">Shift handover for Jira, as MCP tools any agent can call.</span>
+  </div>
+  <div class="pills">
+    <span class="pill mcp">MCP server, 5 tools</span>
+    <span class="pill">Tools &amp; Toolkits for AI Agents</span>
+    <span class="pill">Human+Tech Week</span>
+    <span class="pill sample" id="sample-pill">Sample data: two seeded boards, not a live Jira</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="toolbar">
+      <label for="board" class="one-liner">Board</label>
+      <select id="board" data-board-select aria-label="Board"></select>
+      <button class="primary" data-action="generate" id="generate">Generate brief</button>
+      <button data-action="delta" id="delta-btn">What changed since the last handover</button>
+    </div>
+    <p class="board-desc" id="board-desc"></p>
+    <div class="cols" id="cols"></div>
+  </main>
+
+  <aside>
+    <section class="panel">
+      <h3>Since the last handover</h3>
+      <p class="sub" id="delta-sub">Run it to see what moved in the last shift.</p>
+      <div id="delta-list"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Leave a handover note</h3>
+      <p class="sub">Written through the MCP tool <code>add_handover_note</code>, then shown in the delta.</p>
+      <form class="note" id="note-form">
+        <select id="note-issue" data-note-issue aria-label="Issue"></select>
+        <textarea id="note-body" data-note-input placeholder="Why is this where it is? The next shift reads this."></textarea>
+        <input type="text" id="note-author" value="Evening shift" aria-label="Your name">
+        <button type="submit" data-note-submit class="primary">Add handover note</button>
+      </form>
+      <div class="note-msg" id="note-msg"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Connect an agent</h3>
+      <p class="sub">Claude Desktop or any MCP client, from a clone of the repo:</p>
+      <pre>{
+  "mcpServers": {
+    "shiftbrief": {
+      "command": "node",
+      "args": ["/path/to/shiftbrief/src/stdio.js"]
+    }
+  }
+}</pre>
+      <p class="sub" style="margin-top:10px">HTTP instead: <code>npm start</code> serves this page and the endpoint at <code>/mcp</code>.</p>
+    </section>
+  </aside>
+</div>
+
+<section class="console">
+  <div class="console-head" id="console-toggle">
+    <h3>MCP traffic, live from this page <span style="text-transform:none;letter-spacing:0;color:#97a1ad">(click to open)</span></h3>
+    <span class="one-liner" id="console-count">0 messages</span>
+  </div>
+  <div class="console-body" id="console-body" hidden></div>
+</section>
+
+<footer>
+  This page runs the real MCP server and a real MCP client in your browser, over an in-memory transport, so you can call the tools without an account.
+  The same server runs over stdio and HTTP from the repo. Every number here comes from the two seeded boards named above; nothing is fetched from a live Jira.
+</footer>
+
+<script type="module" src="./mcp.bundle.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
