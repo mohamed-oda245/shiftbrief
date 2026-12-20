@@ -85,7 +85,7 @@ const RULES = {
 
 const DEFAULTS = {
   shiftHours: 8,
-  staleHours: 48,
+  staleHours: 4,  // deliberate break for the CI red check
   stallHours: 120,
   dueSoonDays: 3,
   handoverNoteLabel: 'handover'
