@@ -1,5 +1,7 @@
 # Shiftbrief
 
+[![tests](https://github.com/mohamed-oda245/shiftbrief/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamed-oda245/shiftbrief/actions/workflows/tests.yml)
+
 Shift handover for Jira, as MCP tools any agent can call.
 
 Shift handover is where context dies. The outgoing shift knows what is blocked, who they are waiting on and what moved in the last eight hours. The incoming shift gets a Jira board and re-reads it. Shiftbrief turns a Jira project into a handover brief an agent can query as a tool, and lets the outgoing shift write the reason a ticket is where it is, so the next shift inherits the reason and not just the status.
@@ -91,7 +93,7 @@ No database, no queue, no framework, no bundler, and no build step at all. The p
 
 ## Tests
 
-`npm test` runs the Node test runner. 17 tests, all passing on 12 December 2026, covering every rule and its threshold, the precedence that keeps an issue in one bucket, the delta windows, the five tools over a real MCP client, the write path showing up in the next delta, and the error a bad board id returns. The run is recorded in `BUILD_LOG.md`.
+`npm test` runs the Node test runner: 17 tests, run on every push by the workflow in `.github/workflows/tests.yml` so the count cannot quietly age, covering every rule and its threshold, the precedence that keeps an issue in one bucket, the delta windows, the five tools over a real MCP client, the write path showing up in the next delta, and the error a bad board id returns. The run is recorded in `BUILD_LOG.md`.
 
 ## Limits, and what is deliberately not here
 
